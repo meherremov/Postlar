@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import {ArrowRight, MapPin, Navigation, ShieldCheck, WifiOff} from 'lucide-react';
 import {useOnlineStatus} from '../hooks/useOnlineStatus';
 import {signInWithGoogle} from '../lib/firebase';
+import {PWAInstallButton} from './PWAInstallButton';
 
 export const AuthGate: React.FC = () => {
   const isOnline = useOnlineStatus();
@@ -30,10 +31,11 @@ export const AuthGate: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between p-6 md:p-10">
-      <div className="max-w-5xl w-full mx-auto flex items-center justify-between">
+      <div className="max-w-5xl w-full mx-auto flex items-center justify-between gap-4">
         <span className="font-display text-lg font-bold tracking-tight text-slate-900">
           Mühafizə Nəzarət
         </span>
+        <PWAInstallButton />
       </div>
 
       <main className="max-w-5xl w-full mx-auto my-auto py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
