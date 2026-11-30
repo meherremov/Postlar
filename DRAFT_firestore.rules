@@ -1,0 +1,84 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened primitives
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity validation blueprint
+    function isValidFacility(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'address', 'district', 'category',
+          'objectCode', 'contactName', 'contactPhone', 'notes',
+          'lat', 'lng', 'placeId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'address', 'district', 'category',
+          'objectCode', 'contactName', 'contactPhone', 'notes',
+          'lat', 'lng', 'placeId', 'showOnMap', 'createdAt', 'updatedAt', 'status'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.address is string && data.address.size() >= 1 && data.address.size() <= 300
+        && data.district is string && data.district.size() <= 80
+        && data.category in ['office', 'retail', 'warehouse', 'bank', 'residential', 'other']
+        && data.objectCode is string && data.objectCode.size() <= 40
+        && data.contactName is string && data.contactName.size() <= 100
+        && data.contactPhone is string && data.contactPhone.size() <= 40
+        && data.notes is string && data.notes.size() <= 500
+        && (data.lat is float || data.lat is int) && data.lat >= -90 && data.lat <= 90
+        && (data.lng is float || data.lng is int) && data.lng >= -180 && data.lng <= 180
+        && data.placeId is string && data.placeId.size() <= 200
+        && (!('showOnMap' in data) || data.showOnMap is bool)
+        && (!('status' in data) || data.status in ['normal', 'alarm', 'dispatch'])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /facilities/{facilityId} {
+      allow get: if isSignedIn() && isValidId(facilityId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isValidId(facilityId)
+        && isValidFacility(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(facilityId)
+        && isValidFacility(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'address', 'district', 'category',
+          'objectCode', 'contactName', 'contactPhone', 'notes',
+          'lat', 'lng', 'placeId', 'showOnMap', 'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() && isValidId(facilityId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Mühafizə Nəzarət",
+  "description": "Mühafizə olunan obyektlərin əlavə edilməsi, ünvanlarının rahat görülməsi və həyəcan siqnallarının xəritə üzərindən idarə edilməsi sistemi.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

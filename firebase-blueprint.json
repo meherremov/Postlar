@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "Facility": {
+      "title": "Facility",
+      "description": "A protected physical facility with verified address, location coordinates, and contact details.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["office", "retail", "warehouse", "bank", "residential", "other"]
+        },
+        "objectCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "contactName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "contactPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "placeId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "showOnMap": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "address",
+        "district",
+        "category",
+        "objectCode",
+        "contactName",
+        "contactPhone",
+        "notes",
+        "lat",
+        "lng",
+        "placeId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/facilities/{facilityId}": {
+      "schema": {
+        "$ref": "#/entities/Facility"
+      },
+      "description": "Protected facilities owned and managed by an operator."
+    }
+  }
+}
