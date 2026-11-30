@@ -1,10 +1,11 @@
 import React, {useEffect, useState} from 'react';
 import {useMapsLibrary} from '@vis.gl/react-google-maps';
-import {Crosshair, LocateFixed, MapPin, Search, X} from 'lucide-react';
+import {Crosshair, LocateFixed, MapPin, Search, WifiOff, X} from 'lucide-react';
 import {
   notifyQuotaExceededIfNeeded,
   useAutocompleteSuggestions,
 } from '../hooks/useAutocompleteSuggestions';
+import {useOnlineStatus} from '../hooks/useOnlineStatus';
 import {
   BAKU_DEFAULT_CENTER,
   CATEGORY_LABELS,
@@ -42,6 +43,7 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
   onSave,
 }) => {
   const placesLib = useMapsLibrary('places');
+  const isOnline = useOnlineStatus();
 
   const [placeSearch, setPlaceSearch] = useState('');
   const [name, setName] = useState('');
@@ -374,7 +376,13 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
                 <button
                   type="button"
                   onClick={onRequestPickOnMap}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-teal-800 bg-white border border-teal-200 rounded-lg hover:bg-teal-50 transition-colors cursor-pointer whitespace-nowrap"
+                  disabled={!isOnline}
+                  title={
+                    !isOnline
+                      ? 'Xəritə seçimi üçün internet tələb olunur'
+                      : undefined
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-teal-800 bg-white border border-teal-200 rounded-lg hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Crosshair className="w-3.5 h-3.5" />
                   <span>Xəritədən nöqtə seç</span>
@@ -382,17 +390,32 @@ export const FacilityModal: React.FC<FacilityModalProps> = ({
               </div>
             </div>
 
+            {!isOnline && (
+              <div className="flex items-start gap-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                <WifiOff className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+                <span>
+                  Offline rejim: ünvan axtarışı internet tələb edir, lakin
+                  ünvanı və qeydləri əl ilə daxil edib saxlaya bilərsiniz.
+                </span>
+              </div>
+            )}
+
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={placeSearch}
+                disabled={!isOnline}
                 onChange={(e) => {
                   setPlaceSearch(e.target.value);
                   setShowSuggestions(true);
                 }}
-                placeholder="Google Xəritələrdə ünvan və ya obyekt axtarın..."
-                className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+                placeholder={
+                  isOnline
+                    ? 'Google Xəritələrdə ünvan və ya obyekt axtarın...'
+                    : 'Offline rejimdə Google ünvan axtarışı əlçatan deyil'
+                }
+                className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 disabled:bg-slate-100 disabled:text-slate-500 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
               />
 
               {showSuggestions &&

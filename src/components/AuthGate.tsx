@@ -1,12 +1,18 @@
 import React, {useState} from 'react';
-import {ArrowRight, MapPin, Navigation, ShieldCheck} from 'lucide-react';
+import {ArrowRight, MapPin, Navigation, ShieldCheck, WifiOff} from 'lucide-react';
+import {useOnlineStatus} from '../hooks/useOnlineStatus';
 import {signInWithGoogle} from '../lib/firebase';
 
 export const AuthGate: React.FC = () => {
+  const isOnline = useOnlineStatus();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSignIn = async () => {
+    if (!isOnline) {
+      setError('İlk giriş üçün internet bağlantısı tələb olunur.');
+      return;
+    }
     setIsLoading(true);
     setError(null);
     try {
@@ -54,10 +60,10 @@ export const AuthGate: React.FC = () => {
             <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
               <ShieldCheck className="w-5 h-5 text-teal-700" />
               <h2 className="text-sm font-semibold text-slate-900">
-                Asan əlavə etmə
+                Offline dəstək
               </h2>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Ünvan yazmaqla və ya birbaşa xəritə üzərindən nöqtə seçməklə qeydiyyat.
+                Bir dəfə daxil olduqdan sonra bütün obyektlər və qeydlər internetsiz işləyir.
               </p>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
@@ -84,6 +90,19 @@ export const AuthGate: React.FC = () => {
               </p>
             </div>
 
+            {!isOnline && (
+              <div
+                role="status"
+                className="flex items-start gap-2.5 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5"
+              >
+                <WifiOff className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <span>
+                  Hazırda internet bağlantısı yoxdur. İlk giriş üçün internetə
+                  qoşulun — sonra tətbiq offline işləyəcək.
+                </span>
+              </div>
+            )}
+
             {error && (
               <div
                 role="alert"
@@ -96,7 +115,7 @@ export const AuthGate: React.FC = () => {
             <button
               type="button"
               onClick={handleSignIn}
-              disabled={isLoading}
+              disabled={isLoading || !isOnline}
               className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-3 text-sm font-semibold text-white bg-teal-700 rounded-lg hover:bg-teal-800 disabled:opacity-60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
             >
               <span>{isLoading ? 'Daxil olunur...' : 'Google ilə daxil ol'}</span>

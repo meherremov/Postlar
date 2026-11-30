@@ -21,10 +21,12 @@ import {
   MapPin,
   Maximize2,
   Phone,
+  WifiOff,
   X,
 } from 'lucide-react';
 import type {ClusterProperties} from 'supercluster';
 import {notifyQuotaExceededIfNeeded} from '../hooks/useAutocompleteSuggestions';
+import {useOnlineStatus} from '../hooks/useOnlineStatus';
 import {useSupercluster} from '../hooks/useSupercluster';
 import {
   BAKU_DEFAULT_CENTER,
@@ -114,6 +116,7 @@ export const FacilityMap: React.FC<FacilityMapProps> = ({
   const placesLib = useMapsLibrary('places');
   const isLoaded = useApiIsLoaded();
   const loadingStatus = useApiLoadingStatus();
+  const isOnline = useOnlineStatus();
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [activeMarker, setActiveMarker] =
@@ -329,18 +332,25 @@ export const FacilityMap: React.FC<FacilityMapProps> = ({
   };
 
   if (
+    (!isOnline && !isLoaded) ||
     loadingStatus === APILoadingStatus.FAILED ||
     loadingStatus === APILoadingStatus.AUTH_FAILURE
   ) {
     return (
       <div className="w-full h-full bg-slate-100 flex items-center justify-center p-6">
-        <div className="max-w-md bg-white border border-slate-200 rounded-xl p-6 text-center space-y-2">
+        <div className="max-w-md bg-white border border-slate-200 rounded-xl p-6 text-center space-y-3 shadow-xs">
+          <div className="w-11 h-11 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mx-auto">
+            <WifiOff className="w-5 h-5" />
+          </div>
           <h3 className="font-display text-base font-semibold text-slate-900">
-            Xəritə yüklənmədi
+            {!isOnline
+              ? 'Xəritə offline rejimdə əlçatan deyil'
+              : 'Xəritə yüklənmədi'}
           </h3>
-          <p className="text-sm text-slate-600">
-            Google Xəritələr xidmətinə qoşulmaq mümkün olmadı. Sol paneldən
-            obyektlərin ünvanlarına baxmağa davam edə bilərsiniz.
+          <p className="text-sm text-slate-600 leading-relaxed">
+            {!isOnline
+              ? 'İnternet bağlantısı bərpa olduqda xəritə avtomatik açılacaq. Sol paneldən bütün obyektlərə, ünvanlara və qeydlərə internetsiz baxa bilərsiniz.'
+              : 'Google Xəritələr xidmətinə qoşulmaq mümkün olmadı. Sol paneldən obyektlərin ünvanlarına baxmağa davam edə bilərsiniz.'}
           </p>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {APIProvider} from '@vis.gl/react-google-maps';
 import {onAuthStateChanged, type User} from 'firebase/auth';
-import {List, Map as MapIcon} from 'lucide-react';
+import {List, Map as MapIcon, WifiOff} from 'lucide-react';
 import {AuthGate} from './components/AuthGate';
 import {ErrorBoundary} from './components/ErrorBoundary';
 import {FacilityListSidebar} from './components/FacilityListSidebar';
@@ -15,11 +15,16 @@ import {
   FIELD_NOTES_BATCH_KEY,
   PREPARED_FIELD_NOTES,
 } from './data/fieldNotesBatch';
+import {useOnlineStatus} from './hooks/useOnlineStatus';
 import {
   auth,
   createFacility,
   deleteFacility,
   importFacilitiesBatch,
+  loadCachedFacilities,
+  loadOfflineSession,
+  type OfflineSession,
+  saveOfflineSession,
   signOutUser,
   subscribeFacilities,
   updateFacility,
@@ -29,11 +34,23 @@ import {type Facility, type FacilityInput} from './types';
 const MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 
 function AppContent() {
+  const isOnline = useOnlineStatus();
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [offlineSession, setOfflineSession] = useState<OfflineSession | null>(
+    () => loadOfflineSession(),
+  );
 
-  const [facilities, setFacilities] = useState<Facility[]>([]);
-  const [isLoadingData, setIsLoadingData] = useState(true);
+  const [facilities, setFacilities] = useState<Facility[]>(() => {
+    const initialSession = loadOfflineSession();
+    return initialSession ? loadCachedFacilities(initialSession.uid) : [];
+  });
+  const [isLoadingData, setIsLoadingData] = useState(() => {
+    const initialSession = loadOfflineSession();
+    return initialSession
+      ? loadCachedFacilities(initialSession.uid).length === 0
+      : true;
+  });
   const [dataError, setDataError] = useState<string | null>(null);
 
   const [mobilePane, setMobilePane] = useState<'list' | 'map'>('list');
@@ -68,20 +85,48 @@ function AppContent() {
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
-      if (!currentUser) {
-        setFacilities([]);
-        setIsLoadingData(false);
+      if (currentUser) {
+        const session = {
+          uid: currentUser.uid,
+          email: currentUser.email ?? 'Operator',
+        };
+        saveOfflineSession(session);
+        setOfflineSession(session);
+      } else {
         importedUidRef.current = null;
+        if (navigator.onLine) {
+          setFacilities([]);
+          setIsLoadingData(false);
+        }
       }
     });
     return unsub;
   }, []);
 
-  useEffect(() => {
-    if (!authReady || !user) return;
+  const activeSession: OfflineSession | null = user
+    ? {uid: user.uid, email: user.email ?? 'Operator'}
+    : !isOnline
+      ? offlineSession
+      : null;
+  const activeUid = activeSession?.uid ?? null;
 
-    setIsLoadingData(true);
+  useEffect(() => {
+    if (!activeUid) return;
+
+    const cached = loadCachedFacilities(activeUid);
+    if (cached.length > 0) {
+      setFacilities(cached);
+      setIsLoadingData(false);
+    } else {
+      setIsLoadingData(Boolean(user));
+    }
     setDataError(null);
+
+    if (!user) {
+      // Offline fallback viewer mode using cached local data
+      setIsLoadingData(false);
+      return;
+    }
 
     const unsubFacilities = subscribeFacilities(
       user.uid,
@@ -91,6 +136,7 @@ function AppContent() {
 
         const storageKey = `${FIELD_NOTES_BATCH_KEY}_${user.uid}`;
         if (
+          isOnline &&
           importedUidRef.current !== user.uid &&
           window.localStorage.getItem(storageKey) !== '1'
         ) {
@@ -140,7 +186,7 @@ function AppContent() {
     return () => {
       unsubFacilities();
     };
-  }, [authReady, user]);
+  }, [activeUid, user, isOnline]);
 
   const handleOpenAddModal = useCallback(() => {
     setEditingFacility(null);
@@ -175,7 +221,11 @@ function AppContent() {
 
   const handleSaveFacility = useCallback(
     async (input: FacilityInput, existingId?: string) => {
-      if (!user) return;
+      if (!user) {
+        throw new Error(
+          'Offline keş rejimində dəyişiklik etmək üçün əvvəlcə internetlə aktiv sessiya bərpa olunmalıdır.',
+        );
+      }
       if (existingId) {
         await updateFacility(existingId, input);
         setSelectedFacilityId(existingId);
@@ -189,12 +239,13 @@ function AppContent() {
 
   const handleDeleteFacility = useCallback(
     async (facility: Facility) => {
+      if (!user) return;
       await deleteFacility(facility.id);
       if (selectedFacilityId === facility.id) {
         setSelectedFacilityId(null);
       }
     },
-    [selectedFacilityId],
+    [user, selectedFacilityId],
   );
 
   const handleSelectFacility = useCallback((facility: Facility | null) => {
@@ -216,7 +267,17 @@ function AppContent() {
     setSearchQuery('');
   }, []);
 
-  if (!authReady) {
+  const handleSignOut = useCallback(async () => {
+    saveOfflineSession(null);
+    setOfflineSession(null);
+    setFacilities([]);
+    setSelectedFacilityId(null);
+    if (user) {
+      await signOutUser();
+    }
+  }, [user]);
+
+  if (!authReady && (isOnline || !offlineSession)) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <span className="text-sm font-medium text-slate-600">
@@ -226,7 +287,7 @@ function AppContent() {
     );
   }
 
-  if (!user) {
+  if (!activeSession) {
     return <AuthGate />;
   }
 
@@ -238,7 +299,7 @@ function AppContent() {
       libraries={['marker', 'places']}
     >
       <div className="h-screen flex flex-col bg-slate-50 overflow-hidden">
-        {quotaExceeded && (
+        {quotaExceeded && isOnline && (
           <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm shrink-0">
             <span>
               Google Maps Platform quota reached. If you are the app owner,
@@ -262,7 +323,21 @@ function AppContent() {
           totalCount={facilities.length}
         />
 
-        {dataError && (
+        {!isOnline && (
+          <div
+            role="status"
+            className="bg-amber-50 border-b border-amber-200 text-amber-950 px-4 sm:px-6 py-2 text-xs flex items-center justify-center gap-2 shrink-0"
+          >
+            <WifiOff className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+            <span>
+              Offline rejim aktivdir — Bütün obyektlər, ünvanlar və qeydlər
+              internetsiz işləyir. Dəyişikliklər internet bərpa olduqda
+              sinxronizasiya olunacaq.
+            </span>
+          </div>
+        )}
+
+        {dataError && (isOnline || facilities.length === 0) && (
           <div
             role="alert"
             className="bg-red-50 border-b border-red-200 px-6 py-2 text-xs text-red-800 shrink-0"
@@ -317,8 +392,8 @@ function AppContent() {
               onEditFacility={handleOpenEditModal}
               onDeleteFacility={(f) => void handleDeleteFacility(f)}
               onAddFacility={handleOpenAddModal}
-              userEmail={user.email ?? 'Operator'}
-              onSignOut={() => void signOutUser()}
+              userEmail={activeSession.email}
+              onSignOut={() => void handleSignOut()}
               isLoading={isLoadingData}
             />
           </div>

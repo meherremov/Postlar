@@ -11,7 +11,10 @@ import {
   doc,
   getDocFromServer,
   getFirestore,
+  initializeFirestore,
   onSnapshot,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   query,
   serverTimestamp,
   setDoc,
@@ -25,9 +28,100 @@ import firebaseConfig from '../../firebase-applet-config.json';
 import {type Facility, type FacilityInput, FIELD_LIMITS} from '../types';
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+
+function createFirestoreDb() {
+  try {
+    return initializeFirestore(
+      app,
+      {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+      },
+      firebaseConfig.firestoreDatabaseId,
+    );
+  } catch {
+    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  }
+}
+
+export const db = createFirestoreDb();
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+
+const OFFLINE_SESSION_KEY = 'mn_offline_session_v1';
+const FACILITIES_CACHE_PREFIX = 'mn_facilities_cache_v1_';
+
+export interface OfflineSession {
+  uid: string;
+  email: string;
+}
+
+interface SerializedFacility extends Omit<Facility, 'createdAt' | 'updatedAt'> {
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export function saveOfflineSession(session: OfflineSession | null): void {
+  try {
+    if (!session) {
+      window.localStorage.removeItem(OFFLINE_SESSION_KEY);
+      return;
+    }
+    window.localStorage.setItem(OFFLINE_SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // Ignore storage quota / private mode failures
+  }
+}
+
+export function loadOfflineSession(): OfflineSession | null {
+  try {
+    const raw = window.localStorage.getItem(OFFLINE_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<OfflineSession>;
+    if (typeof parsed.uid === 'string' && parsed.uid) {
+      return {
+        uid: parsed.uid,
+        email: typeof parsed.email === 'string' ? parsed.email : 'Operator',
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveCachedFacilities(uid: string, items: Facility[]): void {
+  try {
+    const serialized: SerializedFacility[] = items.map((item) => ({
+      ...item,
+      createdAt: item.createdAt ? item.createdAt.toISOString() : null,
+      updatedAt: item.updatedAt ? item.updatedAt.toISOString() : null,
+    }));
+    window.localStorage.setItem(
+      `${FACILITIES_CACHE_PREFIX}${uid}`,
+      JSON.stringify(serialized),
+    );
+  } catch {
+    // Ignore storage quota failures
+  }
+}
+
+export function loadCachedFacilities(uid: string): Facility[] {
+  try {
+    const raw = window.localStorage.getItem(`${FACILITIES_CACHE_PREFIX}${uid}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as SerializedFacility[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((item) => ({
+      ...item,
+      createdAt: item.createdAt ? new Date(item.createdAt) : null,
+      updatedAt: item.updatedAt ? new Date(item.updatedAt) : null,
+    }));
+  } catch {
+    return [];
+  }
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -82,11 +176,14 @@ export function handleFirestoreError(
 }
 
 async function testConnection() {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return;
+  }
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Firebase connection failed: the client is offline.');
+      console.warn('Offline mode active: using local Firestore IndexedDB cache.');
     }
   }
 }
@@ -98,6 +195,7 @@ export async function signInWithGoogle() {
 }
 
 export async function signOutUser() {
+  saveOfflineSession(null);
   return signOut(auth);
 }
 
@@ -144,6 +242,54 @@ function toDate(value: unknown): Date | null {
   return null;
 }
 
+/**
+ * In Firestore with persistentLocalCache, writes immediately update the local
+ * IndexedDB cache and trigger onSnapshot, while the server Promise stays pending
+ * until the network reconnects. When offline, do not block UI waiting for server ack.
+ */
+async function settleOfflineAware(
+  writePromise: Promise<unknown>,
+  operationType: OperationType,
+  path: string,
+): Promise<void> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    void writePromise.catch((err) => {
+      console.error('Offline queued write error:', operationType, path, err);
+    });
+    return;
+  }
+
+  let offlineTriggered = false;
+  await new Promise<void>((resolve, reject) => {
+    const onOffline = () => {
+      offlineTriggered = true;
+      window.removeEventListener('offline', onOffline);
+      resolve();
+    };
+    window.addEventListener('offline', onOffline);
+
+    writePromise.then(
+      () => {
+        window.removeEventListener('offline', onOffline);
+        resolve();
+      },
+      (error) => {
+        window.removeEventListener('offline', onOffline);
+        if (offlineTriggered) {
+          console.error('Offline queued write error:', operationType, path, error);
+          resolve();
+          return;
+        }
+        try {
+          handleFirestoreError(error, operationType, path);
+        } catch (wrapped) {
+          reject(wrapped);
+        }
+      },
+    );
+  });
+}
+
 export function subscribeFacilities(
   ownerId: string,
   onData: (facilities: Facility[]) => void,
@@ -184,6 +330,7 @@ export function subscribeFacilities(
         const tB = b.updatedAt?.getTime() ?? b.createdAt?.getTime() ?? 0;
         return tB - tA;
       });
+      saveCachedFacilities(ownerId, items);
       onData(items);
     },
     (error) => {
@@ -204,16 +351,18 @@ export async function createFacility(
   const facilityRef = doc(collection(db, path));
   const clean = sanitizeFacilityPayload(input);
 
-  try {
-    await setDoc(facilityRef, {
-      ownerId,
-      ...clean,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, `${path}/${facilityRef.id}`);
-  }
+  const writePromise = setDoc(facilityRef, {
+    ownerId,
+    ...clean,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  await settleOfflineAware(
+    writePromise,
+    OperationType.CREATE,
+    `${path}/${facilityRef.id}`,
+  );
 
   return facilityRef.id;
 }
@@ -225,25 +374,23 @@ export async function updateFacility(
   const path = `facilities/${facilityId}`;
   const clean = sanitizeFacilityPayload(input);
 
-  try {
-    await updateDoc(doc(db, 'facilities', facilityId), {
-      name: clean.name,
-      address: clean.address,
-      district: clean.district,
-      category: clean.category,
-      objectCode: clean.objectCode,
-      contactName: clean.contactName,
-      contactPhone: clean.contactPhone,
-      notes: clean.notes,
-      lat: clean.lat,
-      lng: clean.lng,
-      placeId: clean.placeId,
-      showOnMap: clean.showOnMap,
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
+  const writePromise = updateDoc(doc(db, 'facilities', facilityId), {
+    name: clean.name,
+    address: clean.address,
+    district: clean.district,
+    category: clean.category,
+    objectCode: clean.objectCode,
+    contactName: clean.contactName,
+    contactPhone: clean.contactPhone,
+    notes: clean.notes,
+    lat: clean.lat,
+    lng: clean.lng,
+    placeId: clean.placeId,
+    showOnMap: clean.showOnMap,
+    updatedAt: serverTimestamp(),
+  });
+
+  await settleOfflineAware(writePromise, OperationType.UPDATE, path);
 }
 
 export async function importFacilitiesBatch(
@@ -268,7 +415,7 @@ export async function importFacilitiesBatch(
           updatedAt: serverTimestamp(),
         });
       }
-      await batch.commit();
+      await settleOfflineAware(batch.commit(), OperationType.WRITE, path);
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -279,9 +426,6 @@ export async function importFacilitiesBatch(
 
 export async function deleteFacility(facilityId: string): Promise<void> {
   const path = `facilities/${facilityId}`;
-  try {
-    await deleteDoc(doc(db, 'facilities', facilityId));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, path);
-  }
+  const writePromise = deleteDoc(doc(db, 'facilities', facilityId));
+  await settleOfflineAware(writePromise, OperationType.DELETE, path);
 }

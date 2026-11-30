@@ -1,5 +1,6 @@
 import React from 'react';
 import {Plus} from 'lucide-react';
+import {PWAInstallButton} from './PWAInstallButton';
 
 interface TopBarProps {
   onResetView: () => void;
@@ -13,7 +14,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   totalCount,
 }) => {
   return (
-    <header className="h-14 bg-slate-900 border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-8 shrink-0 z-30">
+    <header className="h-14 bg-slate-900 border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4 sm:gap-8 shrink-0 z-30">
       {/* Zone 1: Single-line wordmark */}
       <a
         href="#top"
@@ -40,12 +41,13 @@ export const TopBar: React.FC<TopBarProps> = ({
         </button>
       </nav>
 
-      {/* Zone 3: Single primary action */}
-      <div className="shrink-0">
+      {/* Zone 3: Install & Primary action */}
+      <div className="flex items-center gap-2 shrink-0">
+        <PWAInstallButton />
         <button
           type="button"
           onClick={onAddFacility}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+          className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
         >
           <Plus className="w-4 h-4 shrink-0" />
           <span>Obyekt əlavə et</span>
