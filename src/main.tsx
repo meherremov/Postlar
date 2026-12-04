@@ -3,7 +3,16 @@ import {registerSW} from 'virtual:pwa-register';
 import App from './App.tsx';
 import './index.css';
 
-registerSW({immediate: true});
+try {
+  registerSW({
+    immediate: true,
+    onRegisterError(error) {
+      console.warn('Service worker registration skipped:', error);
+    },
+  });
+} catch {
+  // Ignore SW registration failure in restricted environments
+}
 
 // Tier 1 Google Maps Demo Key quota & auth failure listener
 (window as unknown as {gm_authFailure?: () => void}).gm_authFailure = () => {

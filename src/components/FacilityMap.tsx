@@ -29,6 +29,12 @@ import {notifyQuotaExceededIfNeeded} from '../hooks/useAutocompleteSuggestions';
 import {useOnlineStatus} from '../hooks/useOnlineStatus';
 import {useSupercluster} from '../hooks/useSupercluster';
 import {
+  getGoogleMapsNavUrl,
+  getWazeNavUrl,
+  parseContactPhones,
+  splitTextWithPhones,
+} from '../lib/facilityActions';
+import {
   BAKU_DEFAULT_CENTER,
   CATEGORY_LABELS,
   type Facility,
@@ -596,30 +602,59 @@ export const FacilityMap: React.FC<FacilityMapProps> = ({
               {(selectedFacility.contactName ||
                 selectedFacility.contactPhone ||
                 selectedFacility.notes) && (
-                <div className="text-xs text-slate-600 space-y-1">
-                  {(selectedFacility.contactName ||
-                    selectedFacility.contactPhone) && (
-                    <p className="flex items-center gap-1.5">
-                      <Phone className="w-3 h-3 text-slate-400 shrink-0" />
-                      <span>
-                        {[
-                          selectedFacility.contactName,
-                          selectedFacility.contactPhone,
-                        ]
-                          .filter(Boolean)
-                          .join(' — ')}
-                      </span>
+                <div className="text-xs text-slate-600 space-y-1.5">
+                  {selectedFacility.contactName && (
+                    <p className="font-medium text-slate-800">
+                      {selectedFacility.contactName}
                     </p>
+                  )}
+                  {selectedFacility.contactPhone && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {parseContactPhones(selectedFacility.contactPhone)
+                        .length > 0 ? (
+                        parseContactPhones(selectedFacility.contactPhone).map(
+                          (phone, pIdx) => (
+                            <a
+                              key={`${phone.href}-${pIdx}`}
+                              href={phone.href}
+                              title={`${phone.display} nömrəsinə zəng et`}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 font-mono font-semibold text-teal-800 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100 transition-colors"
+                            >
+                              <Phone className="w-3 h-3 text-teal-700 shrink-0" />
+                              <span>{phone.display}</span>
+                            </a>
+                          ),
+                        )
+                      ) : (
+                        <p className="flex items-center gap-1.5">
+                          <Phone className="w-3 h-3 text-slate-400 shrink-0" />
+                          <span>{selectedFacility.contactPhone}</span>
+                        </p>
+                      )}
+                    </div>
                   )}
                   {selectedFacility.notes && (
                     <p className="text-slate-600 leading-relaxed">
-                      {selectedFacility.notes}
+                      {splitTextWithPhones(selectedFacility.notes).map(
+                        (seg, i) =>
+                          seg.telHref ? (
+                            <a
+                              key={`${seg.telHref}-${i}`}
+                              href={seg.telHref}
+                              className="font-mono font-semibold text-teal-700 underline underline-offset-2 hover:text-teal-900"
+                            >
+                              {seg.text}
+                            </a>
+                          ) : (
+                            <React.Fragment key={i}>{seg.text}</React.Fragment>
+                          ),
+                      )}
                     </p>
                   )}
                 </div>
               )}
 
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200">
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => onEditFacility(selectedFacility)}
@@ -628,15 +663,27 @@ export const FacilityMap: React.FC<FacilityMapProps> = ({
                   Düzəliş et
                 </button>
 
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${selectedFacility.lat},${selectedFacility.lng}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800"
-                >
-                  <span>Marşrut</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+                <div className="flex items-center gap-3">
+                  <a
+                    href={getWazeNavUrl(selectedFacility)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-800"
+                  >
+                    <span>Waze</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+
+                  <a
+                    href={getGoogleMapsNavUrl(selectedFacility)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800"
+                  >
+                    <span>Maps</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
               </div>
             </div>
           </InfoWindow>

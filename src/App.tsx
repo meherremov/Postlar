@@ -18,6 +18,7 @@ import {
 import {useOnlineStatus} from './hooks/useOnlineStatus';
 import {
   auth,
+  bindFacilityToLocation,
   createFacility,
   deleteFacility,
   importFacilitiesBatch,
@@ -142,21 +143,30 @@ function AppContent() {
         ) {
           importedUidRef.current = user.uid;
 
+          const normalizeKeyPart = (value: string) =>
+            value
+              .trim()
+              .toLowerCase()
+              .replace(/\bmən\b\.?/g, 'mənzil')
+              .replace(/[.,;:()|/\-]/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+
           const existingKeys = new Set(
             items.map(
               (item) =>
-                `${item.name.trim().toLowerCase()}||${item.address.trim().toLowerCase()}`,
+                `${normalizeKeyPart(item.name)}||${normalizeKeyPart(item.address)}`,
             ),
           );
           const missing = PREPARED_FIELD_NOTES.filter(
             (note) =>
               !existingKeys.has(
-                `${note.name.trim().toLowerCase()}||${note.address.trim().toLowerCase()}`,
+                `${normalizeKeyPart(note.name)}||${normalizeKeyPart(note.address)}`,
               ) &&
               !(
                 note.name.startsWith('Bayramov Rizvan') &&
                 existingKeys.has(
-                  `bayramov rizvan güloğlan oğlu||${note.address.trim().toLowerCase()}`,
+                  `bayramov rizvan güloğlan oğlu||${normalizeKeyPart(note.address)}`,
                 )
               ),
           );
@@ -261,6 +271,56 @@ function AppContent() {
     }));
     setMobilePane('map');
   }, []);
+
+  const handleBindCurrentLocation = useCallback(
+    async (facility: Facility) => {
+      if (!user) {
+        throw new Error(
+          'Offline keş rejimində xəritəyə bağlamaq üçün əvvəlcə aktiv sessiya tələb olunur.',
+        );
+      }
+      if (!navigator.geolocation) {
+        throw new Error('Bu cihazda məkan xidməti (GPS) dəstəklənmir.');
+      }
+
+      const coords = await new Promise<{lat: number; lng: number}>(
+        (resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              resolve({
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+              });
+            },
+            (geoErr) => {
+              if (geoErr.code === geoErr.PERMISSION_DENIED) {
+                reject(
+                  new Error(
+                    'Məkan icazəsi verilmədi. Brauzer ayarlarından GPS icazəsi verin.',
+                  ),
+                );
+              } else {
+                reject(
+                  new Error(
+                    'Cari GPS konumu alınmadı. Açıq havada və ya məkan xidməti aktiv ikən yenidən yoxlayın.',
+                  ),
+                );
+              }
+            },
+            {enableHighAccuracy: true, timeout: 12000, maximumAge: 0},
+          );
+        },
+      );
+
+      await bindFacilityToLocation(facility.id, coords.lat, coords.lng);
+      setSelectedFacilityId(facility.id);
+      setMapFocusRequest((prev) => ({
+        id: facility.id,
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+    },
+    [user],
+  );
 
   const handleResetView = useCallback(() => {
     setSelectedFacilityId(null);
@@ -389,6 +449,7 @@ function AppContent() {
               onSearchChange={setSearchQuery}
               onSelectFacility={handleSelectFacility}
               onShowOnMap={handleShowOnMap}
+              onBindCurrentLocation={handleBindCurrentLocation}
               onEditFacility={handleOpenEditModal}
               onDeleteFacility={(f) => void handleDeleteFacility(f)}
               onAddFacility={handleOpenAddModal}

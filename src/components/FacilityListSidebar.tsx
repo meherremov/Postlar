@@ -5,13 +5,22 @@ import {
   ChevronUp,
   Copy,
   Edit3,
+  ExternalLink,
+  LocateFixed,
   LogOut,
   MapPin,
+  Navigation,
   Phone,
   Plus,
   Search,
   Trash2,
 } from 'lucide-react';
+import {
+  getGoogleMapsNavUrl,
+  getWazeNavUrl,
+  parseContactPhones,
+  splitTextWithPhones,
+} from '../lib/facilityActions';
 import {
   CATEGORY_LABELS,
   type Facility,
@@ -25,6 +34,7 @@ interface FacilityListSidebarProps {
   onSearchChange: (q: string) => void;
   onSelectFacility: (facility: Facility | null) => void;
   onShowOnMap: (facility: Facility) => void;
+  onBindCurrentLocation: (facility: Facility) => Promise<void>;
   onEditFacility: (facility: Facility) => void;
   onDeleteFacility: (facility: Facility) => void;
   onAddFacility: () => void;
@@ -58,6 +68,7 @@ export const FacilityListSidebar: React.FC<FacilityListSidebarProps> = ({
   onSearchChange,
   onSelectFacility,
   onShowOnMap,
+  onBindCurrentLocation,
   onEditFacility,
   onDeleteFacility,
   onAddFacility,
@@ -67,12 +78,51 @@ export const FacilityListSidebar: React.FC<FacilityListSidebarProps> = ({
 }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [bindingId, setBindingId] = useState<string | null>(null);
+  const [bindFeedback, setBindFeedback] = useState<{
+    id: string;
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<FacilityCategory | 'all'>(
     'all',
   );
   const [mapScopeFilter, setMapScopeFilter] = useState<
     'all' | 'mapped' | 'listOnly'
   >('all');
+
+  const handleBindLocation = async (
+    e: React.MouseEvent,
+    facility: Facility,
+  ) => {
+    e.stopPropagation();
+    setBindingId(facility.id);
+    setBindFeedback(null);
+    try {
+      await onBindCurrentLocation(facility);
+      setBindFeedback({
+        id: facility.id,
+        type: 'success',
+        message: 'Cari konum xəritəyə bağlandı.',
+      });
+      window.setTimeout(() => {
+        setBindFeedback((prev) =>
+          prev?.id === facility.id && prev.type === 'success' ? null : prev,
+        );
+      }, 3200);
+    } catch (err) {
+      setBindFeedback({
+        id: facility.id,
+        type: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Konumu xəritəyə bağlamaq mümkün olmadı.',
+      });
+    } finally {
+      setBindingId((prev) => (prev === facility.id ? null : prev));
+    }
+  };
 
   const handleCopyAddress = async (e: React.MouseEvent, facility: Facility) => {
     e.stopPropagation();
@@ -468,13 +518,31 @@ export const FacilityListSidebar: React.FC<FacilityListSidebarProps> = ({
                   )
                 ) : (
                   <div className="mt-3.5 pt-3 border-t border-teal-200/70 space-y-3">
-                    {/* Full Notes Section */}
+                    {/* Full Notes Section with clickable phone numbers */}
                     <div className="space-y-1">
                       <span className="block text-[11px] font-semibold text-teal-800">
                         Qeyd və blok / giriş məlumatı
                       </span>
                       <p className="text-[13px] text-slate-900 leading-relaxed whitespace-pre-line break-words">
-                        {facility.notes || 'Əlavə qeyd daxil edilməyib.'}
+                        {facility.notes ? (
+                          splitTextWithPhones(facility.notes).map((seg, i) =>
+                            seg.telHref ? (
+                              <a
+                                key={`${seg.telHref}-${i}`}
+                                href={seg.telHref}
+                                onClick={(e) => e.stopPropagation()}
+                                title={`${seg.text} nömrəsinə zəng et`}
+                                className="inline-flex items-center gap-0.5 font-mono font-semibold text-teal-700 underline underline-offset-2 hover:text-teal-900"
+                              >
+                                {seg.text}
+                              </a>
+                            ) : (
+                              <React.Fragment key={i}>{seg.text}</React.Fragment>
+                            ),
+                          )
+                        ) : (
+                          'Əlavə qeyd daxil edilməyib.'
+                        )}
                       </p>
                     </div>
 
@@ -482,7 +550,7 @@ export const FacilityListSidebar: React.FC<FacilityListSidebarProps> = ({
                     {(facility.contactName ||
                       facility.contactPhone ||
                       facility.objectCode) && (
-                      <div className="pt-2.5 border-t border-teal-200/60 space-y-1.5 text-xs">
+                      <div className="pt-2.5 border-t border-teal-200/60 space-y-2 text-xs">
                         {facility.contactName && (
                           <div className="flex items-baseline justify-between gap-3">
                             <span className="text-slate-500 shrink-0">
@@ -494,14 +562,34 @@ export const FacilityListSidebar: React.FC<FacilityListSidebarProps> = ({
                           </div>
                         )}
                         {facility.contactPhone && (
-                          <div className="flex items-baseline justify-between gap-3">
-                            <span className="text-slate-500 shrink-0">
+                          <div className="flex items-start justify-between gap-3">
+                            <span className="text-slate-500 shrink-0 pt-0.5">
                               Əlaqə telefonu:
                             </span>
-                            <span className="inline-flex items-center gap-1.5 font-mono font-medium text-slate-900 text-right flex-wrap justify-end">
-                              <Phone className="w-3 h-3 text-teal-700 shrink-0" />
-                              {facility.contactPhone}
-                            </span>
+                            <div className="flex flex-wrap items-center justify-end gap-1.5">
+                              {parseContactPhones(facility.contactPhone).length >
+                              0 ? (
+                                parseContactPhones(facility.contactPhone).map(
+                                  (phone, pIdx) => (
+                                    <a
+                                      key={`${phone.href}-${pIdx}`}
+                                      href={phone.href}
+                                      onClick={(e) => e.stopPropagation()}
+                                      title={`${phone.display} nömrəsinə zəng et`}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 font-mono font-semibold text-teal-800 bg-white border border-teal-200 rounded-md hover:bg-teal-50 hover:border-teal-300 transition-colors"
+                                    >
+                                      <Phone className="w-3 h-3 text-teal-700 shrink-0" />
+                                      <span>{phone.display}</span>
+                                    </a>
+                                  ),
+                                )
+                              ) : (
+                                <span className="inline-flex items-center gap-1.5 font-mono font-medium text-slate-900">
+                                  <Phone className="w-3 h-3 text-teal-700 shrink-0" />
+                                  {facility.contactPhone}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         )}
                         {facility.objectCode && (
@@ -514,6 +602,65 @@ export const FacilityListSidebar: React.FC<FacilityListSidebarProps> = ({
                             </span>
                           </div>
                         )}
+                      </div>
+                    )}
+
+                    {/* Direct Navigation Links: Google Maps & Waze */}
+                    <div className="pt-2.5 border-t border-teal-200/60 flex flex-wrap items-center gap-2">
+                      <a
+                        href={getGoogleMapsNavUrl(facility)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap"
+                      >
+                        <Navigation className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+                        <span>Google Maps</span>
+                        <ExternalLink className="w-3 h-3 text-slate-400 shrink-0" />
+                      </a>
+
+                      <a
+                        href={getWazeNavUrl(facility)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap"
+                      >
+                        <Navigation className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                        <span>Waze</span>
+                        <ExternalLink className="w-3 h-3 text-slate-400 shrink-0" />
+                      </a>
+
+                      {facility.showOnMap === false && (
+                        <button
+                          type="button"
+                          disabled={bindingId === facility.id}
+                          onClick={(e) => void handleBindLocation(e, facility)}
+                          title="Hazırda olduğunuz GPS koordinatlarını bu obyektə bağla"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <LocateFixed className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+                          <span>
+                            {bindingId === facility.id
+                              ? 'Konum alınır...'
+                              : 'Yerimi xəritəyə bağla'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+
+                    {bindFeedback?.id === facility.id && (
+                      <div
+                        role={
+                          bindFeedback.type === 'error' ? 'alert' : 'status'
+                        }
+                        className={`text-xs rounded-lg px-3 py-2 border ${
+                          bindFeedback.type === 'error'
+                            ? 'bg-red-50 border-red-200 text-red-700'
+                            : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        }`}
+                      >
+                        {bindFeedback.message}
                       </div>
                     )}
 

@@ -1,6 +1,6 @@
 import {type FacilityInput} from '../types';
 
-export const FIELD_NOTES_BATCH_KEY = 'mn_field_notes_batch_v3';
+export const FIELD_NOTES_BATCH_KEY = 'mn_field_notes_batch_v4';
 
 const DEFAULT_UNMAPPED = {
   lat: 40.4093,
@@ -1423,6 +1423,790 @@ export const PREPARED_FIELD_NOTES: FacilityInput[] = [
     contactName: 'Əliyev Rəşad Xaliq oğlu',
     contactPhone: '050-208-04-03',
     notes: 'Yaban restoranı.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- ATATÜRK (9 yeni obyekt) ---
+  {
+    name: 'Əsədov Heydər Əliheydər oğlu',
+    address: 'Atatürk 33, mənzil 48',
+    district: 'Atatürk',
+    category: 'residential',
+    objectCode: '825',
+    contactName: 'Əsədov Heydər Əliheydər oğlu',
+    contactPhone: '050-406-27-37 / 050-727-37-69',
+    notes:
+      'Heydər (050-406-27-37), xanımı (050-727-37-69). Avestanın arxası, Leyla marketin arxasındakı bina, 12-mərtəbəli binanın 9-cu mərtəbəsi.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Hacıyev Rauf Vahid oğlu',
+    address: 'Atatürk 46ᴬ',
+    district: 'Atatürk',
+    category: 'residential',
+    objectCode: '343',
+    contactName: 'Hacıyev Rauf Vahid oğlu',
+    contactPhone: '050-211-05-79 / 050-671-30-54',
+    notes: 'Bank of Baku arxası, sağa düz.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Xəlilov Bilal Arif oğlu',
+    address: 'Atatürk 31, mənzil 86',
+    district: 'Atatürk',
+    category: 'residential',
+    objectCode: '540',
+    contactName: 'Xəlilov Bilal Arif oğlu',
+    contactPhone: '050-321-89-10',
+    notes:
+      '9-mərtəbəli bina, 2-ci blok, 3-cü mərtəbə, liftdən sola yaşıl qapı, Araz marketlə üzbəüz.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Qasımov Niyazi Qara oğlu',
+    address: 'Atatürk 14ᴬ',
+    district: 'Atatürk',
+    category: 'residential',
+    objectCode: '388',
+    contactName: 'Qasımov Niyazi Qara oğlu',
+    contactPhone: '050-320-90-09 / 050-769-65-02',
+    notes:
+      'Vəli (050-320-90-09), Eynur (050-769-65-02), Səfər (050-314-16-26). Travelin yanı, Gənclik metrosu tərəfdən gələndə sağda. Açar maşındadı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Cəfərov Qafar Hacı oğlu',
+    address: 'Atatürk 33, mənzil 2',
+    district: 'Atatürk',
+    category: 'residential',
+    objectCode: '875',
+    contactName: 'Cəfərov Qafar Hacı oğlu',
+    contactPhone: '050-210-56-94 / 050-211-56-94',
+    notes:
+      'Elçin (050-210-56-94), İsmayıl (050-211-56-94). Leyla marketin arxası, blok 111, 3-cü mərtəbə, orta qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Bağırzadə Elçin Rəhim oğlu',
+    address: 'Atatürk 37ᴬ, mənzil 57',
+    district: 'Atatürk',
+    category: 'residential',
+    objectCode: '759',
+    contactName: 'Bağırzadə Elçin Rəhim oğlu',
+    contactPhone: '055-821-91-10 / 077-300-20-32',
+    notes:
+      'Elçin (055-821-91-10), Pərviz (077-300-20-32). Dadaşovda təndiri keçən kimi sağa, blokun üstünə 152 yazılıb, 2-ci mərtəbə, sol qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Kazımov Hümmət Mirzəğa oğlu',
+    address: 'Atatürk 31, mənzil 5',
+    district: 'Atatürk',
+    category: 'residential',
+    objectCode: '972',
+    contactName: 'Kazımov Hümmət Mirzəğa oğlu',
+    contactPhone: '070-333-80-68',
+    notes:
+      'Almaz zərgərliyin arxa qapısının yanındakı blok 131, 2-ci mərtəbə.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Quliyeva Ülviyyə Məhəmməd qızı',
+    address: 'Atatürk 37, mənzil 33',
+    district: 'Atatürk',
+    category: 'residential',
+    objectCode: '385',
+    contactName: 'Quliyeva Ülviyyə Məhəmməd qızı',
+    contactPhone: '050-855-50-04 / 051-652-01-55',
+    notes:
+      'Şamxal (050-855-50-04), Nailə (051-652-01-55). Dadaşovdan gələndə moykadan sağa, 2-ci blok, 9-mərtəbəli bina, 5-ci mərtəbə, sol qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Abbasov Anar Ələkbər oğlu',
+    address: 'Atatürk 37ᴬ, mənzil 28',
+    district: 'Atatürk',
+    category: 'residential',
+    objectCode: '393',
+    contactName: 'Abbasov Anar Ələkbər oğlu',
+    contactPhone: '070-375-40-75',
+    notes: '5-mərtəbəli bina, 2-ci blok, 5-ci mərtəbə.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- C. MƏMMƏDQULUZADƏ (1 yeni obyekt) ---
+  {
+    name: 'Saibov Məhəmməd Zeynal',
+    address: 'C. Məmmədquluzadə 101ᴬ, mənzil 11',
+    district: 'C. Məmmədquluzadə',
+    category: 'residential',
+    objectCode: '774',
+    contactName: 'Saibov Məhəmməd Zeynal',
+    contactPhone: '055-774-04-04',
+    notes:
+      'Papanin svetoforunu keçən kimi sağda reşotka qapı. Şlaqbaundan içəri girəndə düz qarşıdakı blok, 9-lu mərtəbə, liftdən sağa sağ 1-ci qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- E. QOCAYEV (1 yeni obyekt) ---
+  {
+    name: 'Qocayev İlqar Novruz',
+    address: 'E. Qocayev 7',
+    district: 'E. Qocayev',
+    category: 'residential',
+    objectCode: '',
+    contactName: 'Qocayev İlqar Novruz',
+    contactPhone: '050-225-22-22 / 050-385-53-70',
+    notes: 'Ədalət (050-225-22-22), 050-385-53-70. Vilayət Eyvazovun evi.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- SÜLH DÖNGƏSİ (2 yeni obyekt) ---
+  {
+    name: 'Məmmədov Fərid Teymur',
+    address: '2-ci Sülh döngəsi 2ᴬ, mənzil 51',
+    district: 'Sülh döngəsi',
+    category: 'residential',
+    objectCode: '665',
+    contactName: 'Məmmədov Fərid Teymur',
+    contactPhone: '055-787-75-37',
+    notes: 'KKB-nin binası, Badamlının binası, 3-cü blok, 6-cı mərtəbə.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Mirzəyev Abdulla Səfərəli',
+    address: '3-cü Sülh döngəsi, ev 1',
+    district: 'Sülh döngəsi',
+    category: 'residential',
+    objectCode: '710',
+    contactName: 'Mirzəyev Abdulla Səfərəli',
+    contactPhone: '050-311-29-20 / 050-211-22-09',
+    notes:
+      'Elçin (050-311-29-20), Abdulla (050-211-22-09). Tonqal restoranı ilə üzbəüz küçə, Məmmədyarov Elmarın mənzilindən sağa, soldakı ev.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- A. SƏHHƏT (1 yeni obyekt) ---
+  {
+    name: 'Əliyev Ağababa İsgəndər',
+    address: 'A. Səhhət 59/61, mənzil 67',
+    district: 'A. Səhhət',
+    category: 'residential',
+    objectCode: '751',
+    contactName: 'Əliyev Ağababa İsgəndər',
+    contactPhone: '050-235-37-37',
+    notes:
+      'Azadlıq və Yusifbəylinin kəsişməsi, hündür bina, 2-ci blok, 6-cı mərtəbə, liftdən sola sol 1-ci qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- XAN ŞUŞİNSKİ (2 yeni obyekt) ---
+  {
+    name: 'Abışov Qurban Mirxan',
+    address: 'Xan Şuşinski, ev 73, mənzil 64',
+    district: 'Xan Şuşinski',
+    category: 'residential',
+    objectCode: '',
+    contactName: 'Abışov Qurban Mirxan',
+    contactPhone: '',
+    notes: '',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Əkbərov Orxan Nazim oğlu',
+    address: 'Xan Şuşinski, ev 156',
+    district: 'Xan Şuşinski',
+    category: 'residential',
+    objectCode: '1137',
+    contactName: 'Əkbərov Orxan Nazim oğlu',
+    contactPhone: '070-300-00-17',
+    notes:
+      'Orxan: 070-300-00-17. Xan Şuşinski svetofordan sağa, City villaya çatmamış sağdakı villa.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- R. MUXTAROV (3 yeni obyekt) ---
+  {
+    name: 'Yusifov İlqar Rasim',
+    address: 'R. Muxtarov 16',
+    district: 'R. Muxtarov',
+    category: 'residential',
+    objectCode: '529',
+    contactName: 'Yusifov İlqar Rasim',
+    contactPhone: '050-218-76-76 / 070-220-00-00',
+    notes: 'AS-540. Köhnə BMT-ni keçən kimi sağa, soldakı mənzil.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'İldırımzadə Yunis',
+    address: 'R. Muxtarov 38',
+    district: 'R. Muxtarov',
+    category: 'residential',
+    objectCode: '698',
+    contactName: 'İldırımzadə Yunis',
+    contactPhone: '050-225-77-55 / 055-626-03-40',
+    notes:
+      'Emil (050-225-77-55), İlkin (055-626-03-40). T. Əliyevdən gələndə camaşırxananın yanından sağa düz, sağda axırı buruası olan ev.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Əmirov Asif Tapdıq',
+    address: 'R. Muxtarov 12',
+    district: 'R. Muxtarov',
+    category: 'residential',
+    objectCode: '427',
+    contactName: 'Əmirov Asif Tapdıq',
+    contactPhone: '070-226-67-07 / 050-563-68-86',
+    notes: 'Loqofon ofis, İlqarın evinin yanı.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- S. RƏHİMOV (3 yeni obyekt) ---
+  {
+    name: 'Ocaqquliyev Rövşən Yunis (S. Rəhimov)',
+    address: 'S. Rəhimov 16',
+    district: 'S. Rəhimov',
+    category: 'residential',
+    objectCode: '139',
+    contactName: 'Ocaqquliyev Rövşən Yunis',
+    contactPhone: '050-303-63-68 / 050-364-65-56',
+    notes: 'Rövşən (050-303-63-68), Yunis (050-364-65-56). Şirniyyatın evi.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Əsgərov Nail Qurban',
+    address: 'S. Rəhimov 31',
+    district: 'S. Rəhimov',
+    category: 'residential',
+    objectCode: '',
+    contactName: 'Əsgərov Nail Qurban',
+    contactPhone: '055-801-55-56 / 055-367-88-88',
+    notes:
+      'Nail (055-801-55-56), Yusif (055-367-88-88). Yelo Bankın evi. Kraldan T. Əliyevə gələndə solda.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Şükürov Faiq Böyükağa',
+    address: 'S. Rəhimov, ev 18',
+    district: 'S. Rəhimov',
+    category: 'residential',
+    objectCode: '1015',
+    contactName: 'Şükürov Faiq Böyükağa',
+    contactPhone: '050-833-55-33',
+    notes:
+      'Faiq: 050-833-55-33. PB 015. Natural ərzaq keçəndə sağdakı villa.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- O. KAZIMOV (3 yeni obyekt) ---
+  {
+    name: 'Rzayev Rza Abbasoğlu',
+    address: 'O. Kazımov 56',
+    district: 'O. Kazımov',
+    category: 'residential',
+    objectCode: '582',
+    contactName: 'Rzayev Rza Abbasoğlu',
+    contactPhone: '050-208-88-08 / 050-363-72-56',
+    notes:
+      'Elşən (050-208-88-08), 050-363-72-56, Əli (050-206-01-74). Fərdi 2-mərtəbə ev. Camaşırxananın yanından sağa, Aptek Hacının evindən sonra 3-cü ara sağa, solda mavi xətt qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Quliyev Habil Səyyat',
+    address: 'O. Kazımov 26/28',
+    district: 'O. Kazımov',
+    category: 'residential',
+    objectCode: '703',
+    contactName: 'Quliyev Habil Səyyat',
+    contactPhone: '050-211-22-58',
+    notes: 'Habil: 050-211-22-58. Premier oteldən içəri generatorun qarşısındakı ev.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Əsgərova Təranə Əliağa',
+    address: 'O. Kazımov 52ᴬ',
+    district: 'O. Kazımov',
+    category: 'residential',
+    objectCode: '619',
+    contactName: 'Əsgərova Təranə Əliağa',
+    contactPhone: '050-454-88-23 / 050-343-46-73',
+    notes:
+      'Təranə (050-454-88-23), 050-343-46-73, Hikmət (050-206-56-73). 999-un arxasındakı villa. Divarda 52 yazılıb, poçt qutusu var.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- N. YUSİFBƏYLİ (1 yeni obyekt) ---
+  {
+    name: 'İsmayılova Svetlana Müslüm',
+    address: 'N. Yusifbəyli 43, mənzil 19',
+    district: 'N. B. Yusifbəyli',
+    category: 'residential',
+    objectCode: '520',
+    contactName: 'İsmayılova Svetlana Müslüm',
+    contactPhone: '055-762-97-21',
+    notes:
+      'Çinaraltı restoran olan bina, axırıncı blok-1, 8-ci mərtəbə, sol qapı, kod 347.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- Z. BÜNYADOV (2 yeni obyekt) ---
+  {
+    name: 'Zeynalova Sənubər Surxay',
+    address: 'Z. Bünyadov 36, mənzil 110',
+    district: 'Z. Bünyadov',
+    category: 'residential',
+    objectCode: '418',
+    contactName: 'Zeynalova Sənubər Surxay',
+    contactPhone: '050-794-55-75 / 050-326-72-52',
+    notes:
+      'Sənubər (050-794-55-75), Yusif (050-326-72-52). 10-mərtəbəli bina, 3-cü blok, 5-ci mərtəbə, sol tərəf. Təkər kreditin yanından içəri, Daşqın Mehdiyevin bacısı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Həsənov Sarı Mikayıl oğlu',
+    address: 'Z. Bünyadov 58, mənzil 33',
+    district: 'Z. Bünyadov',
+    category: 'residential',
+    objectCode: '768',
+    contactName: 'Həsənov Sarı Mikayıl oğlu',
+    contactPhone: '050-405-53-15',
+    notes:
+      'Sarı: 050-405-53-15. 9-mərtəbəli bina, 1-ci blok, 8-ci mərtəbə, liftdən sağa. Bazar Store tərəfdən 1-ci blok.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- Y. HÜSEYNOV (2 yeni obyekt) ---
+  {
+    name: 'İmanova Gülsü Nüsrət qızı',
+    address: 'Y. Hüseynov 39',
+    district: 'Y. Hüseynov',
+    category: 'residential',
+    objectCode: '301',
+    contactName: 'İmanova Gülsü Nüsrət qızı',
+    contactPhone: '050-450-22-22',
+    notes: 'Təbib aptekin müdiri Hacı Asif.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Heydərov Ədalət Heydər',
+    address: 'Y. Hüseynov, ev 27',
+    district: 'Y. Hüseynov',
+    category: 'residential',
+    objectCode: '829',
+    contactName: 'Heydərov Ədalət Heydər',
+    contactPhone: '050-222-30-03 / 050-520-03-30',
+    notes:
+      'Ədalət (050-222-30-03), Heydər (050-520-03-30). Gürcüstan səfirliyin yanından sola düz, solda villa, üstünə 27 yazılıb. Nəriman evindən sağa dönəndə sağdakı ev.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- C. HACIBƏYLİ (7 yeni obyekt) ---
+  {
+    name: 'Səmədov Əladət Əzizağa oğlu',
+    address: 'C. Hacıbəyli döngə 1, mənzil 16-18',
+    district: 'Ceyhun Hacıbəyli',
+    category: 'residential',
+    objectCode: '1004',
+    contactName: 'Səmədov Əladət Əzizağa oğlu',
+    contactPhone: '050-394-08-88 / 050-371-69-90',
+    notes:
+      'T. Əliyevdə King restoranın yanından sağa düz arada sol qapı seyf.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Əliyev Tural Hidayət oğlu',
+    address: 'C. Hacıbəyli 8',
+    district: 'Ceyhun Hacıbəyli',
+    category: 'residential',
+    objectCode: '669',
+    contactName: 'Əliyev Tural Hidayət oğlu',
+    contactPhone: '050-251-16-16 / 050-395-95-15',
+    notes:
+      'Rəşad mənzil sahibi (050-251-16-16), Nurlan (050-395-95-15). No Parking yazılıb. Mənzil 2-mərtəbəli yaşayış evindən və mansarddan ibarətdir. Royal Gallery yanından içəri düz, Forever şirkətinin solundakı mənzil, Kamilnən üzbəüz.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'İsmayılzadə Ramil Bayseyiş',
+    address: '2-ci C. Hacıbəyli, ev 9',
+    district: 'Ceyhun Hacıbəyli',
+    category: 'residential',
+    objectCode: '960',
+    contactName: 'İsmayılzadə Ramil Bayseyiş',
+    contactPhone: '050-208-03-06 / 050-211-77-21',
+    notes:
+      'Pərviz (050-208-03-06), Ramil (050-211-77-21). Məharətin evinin yanı, Forever şirkəti ilə üzbəüz.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Osmanov Asim Nizami',
+    address: 'C. Hacıbəyli, ev 52, mənzil 22',
+    district: 'Ceyhun Hacıbəyli',
+    category: 'residential',
+    objectCode: '121',
+    contactName: 'Osmanov Asim Nizami',
+    contactPhone: '055-211-40-02 / 050-299-71-17',
+    notes:
+      'Asim (055-211-40-02), bacı (050-299-71-17, maşındadı), Əliağa komendant arxası (055-255-38-81). Köhnə Malaziya səfirliyin yanındakı 9-mərtəbə, 2-ci mərtəbə, sol qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Cavadov Hövsət Hidayət',
+    address: 'C. Hacıbəyli 179, mənzil 127',
+    district: 'Ceyhun Hacıbəyli',
+    category: 'residential',
+    objectCode: '693',
+    contactName: 'Cavadov Hövsət Hidayət',
+    contactPhone: '050-212-65-65',
+    notes: '127 saylı mənzil. Hindistan səfirliyini keçən kimi solda qırmızı qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Məmmədov Elnur Oqtay (C. Hacıbəyli)',
+    address: 'C. Hacıbəyov 125, mənzil 1',
+    district: 'Ceyhun Hacıbəyli',
+    category: 'residential',
+    objectCode: '769',
+    contactName: 'Məmmədov Elnur Oqtay',
+    contactPhone: '055-200-33-99',
+    notes:
+      'Azadlıqdan T. Əliyevə dönəndə sağda. Köhnə yarım tikili 9-mərtəbənin yanından sağa, solda 1-ci ev.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Qasımov Məharət Nəsib',
+    address: 'C. Hacıbəyli döngə 2, ev 13',
+    district: 'Ceyhun Hacıbəyli',
+    category: 'residential',
+    objectCode: '374',
+    contactName: 'Qasımov Məharət Nəsib',
+    contactPhone: '050-210-33-69 / 050-357-51-31',
+    notes:
+      'Məharət (050-210-33-69), Arzu (050-357-51-31), Etibar (050-330-06-36). Ədliyyə hospitalının yanı, ağ qapı, MN 800. Royal Gallery yanından içəri axırda sol qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- SALAMZADƏ (3 yeni obyekt) ---
+  {
+    name: 'Qasımov Elnur Eldar',
+    address: 'Salamzadə, ev 66, mənzil 7',
+    district: 'Salamzadə',
+    category: 'residential',
+    objectCode: '453',
+    contactName: 'Qasımov Elnur Eldar',
+    contactPhone: '050-379-39-40 / 050-682-04-95',
+    notes:
+      'Elnur (050-379-39-40), 050-682-04-95. Mediluksun arxası, 10-mərtəbəli bina, 1-ci blok, 4-cü mərtəbə, sol qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Kazımov Elşən Lətif',
+    address: 'Salamzadə, ev 28ⱽ',
+    district: 'Salamzadə',
+    category: 'residential',
+    objectCode: '105',
+    contactName: 'Kazımov Elşən Lətif',
+    contactPhone: '050-213-06-74 / 050-212-24-60',
+    notes:
+      'General. Şamaxınkaya gedən yol, 2-ci ara sola düz qarşıdakı qırmızı kərpicli ev.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Quliyev Fariz Fəlah',
+    address: 'Salamzadə 62',
+    district: 'Salamzadə',
+    category: 'residential',
+    objectCode: '918',
+    contactName: 'Quliyev Fariz Fəlah',
+    contactPhone: '050-211-52-90 / 055-210-83-37',
+    notes:
+      '050-211-52-90, 060-210-83-37, 055-210-83-37. Mediluksdan BMT tərəfə gələndə solda 4-mərtəbəli villa.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- M. ƏLİZADƏ (6 yeni obyekt) ---
+  {
+    name: 'Savitskaya Serafima Qriqoryevna',
+    address: 'M. Əlizadə 114, mənzil 7',
+    district: 'Maqsud Əlizadə',
+    category: 'residential',
+    objectCode: '69',
+    contactName: 'Savitskaya Serafima Qriqoryevna',
+    contactPhone: '050-480-09-44 / 055-470-12-19',
+    notes:
+      '050-480-09-44, 055-470-12-19, 070-564-66-08. Prokurorluğun arxası, 5-mərtəbə, başdakı bina, 3-cü mərtəbə, orta qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Zülfüqarova Pərvanə Əliş qızı',
+    address: 'M. Əlizadə, ev 36ᴮ, mənzil 55',
+    district: 'Maqsud Əlizadə',
+    category: 'residential',
+    objectCode: '120',
+    contactName: 'Zülfüqarova Pərvanə Əliş qızı',
+    contactPhone: '050-220-56-58 / 050-338-42-09',
+    notes:
+      'İlqar (050-220-56-58), Pərvanə (050-338-42-09). Təzə Solitonun üstü, 10-cu mərtəbə.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Süleymanova Aygün Həsən',
+    address: 'M. Əlizadə 101ᴮ',
+    district: 'Maqsud Əlizadə',
+    category: 'residential',
+    objectCode: '27',
+    contactName: 'Süleymanova Aygün Həsən',
+    contactPhone: '050-472-67-76 / 050-224-19-10',
+    notes:
+      'Vidadi (050-472-67-76), Aygün (050-224-19-10). Natural ərzaq keçən kimi irəlidə işıq transformatoru yanından sağa düz, solda hasarın üstündə yaşıl tent olan mənzil.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Bayramzadə Araz Ənvər',
+    address: 'M. Əlizadə 18, mənzil 35-36',
+    district: 'Maqsud Əlizadə',
+    category: 'residential',
+    objectCode: '',
+    contactName: 'Bayramzadə Araz Ənvər',
+    contactPhone: '050-211-72-78 / 077-461-23-43',
+    notes:
+      'Araz (050-211-72-78), h. yoldaşı (050-270-49-61), 077-461-23-43, 050-567-96-31. Niagara ilə üzbəüz, 2-ci blok, 1-ci mərtəbə, liftdən çıxanda sol qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Əliyev Ənvər Fuad',
+    address: 'M. Əlizadə 18, mənzil 118',
+    district: 'Maqsud Əlizadə',
+    category: 'residential',
+    objectCode: '97',
+    contactName: 'Əliyev Ənvər Fuad',
+    contactPhone: '050-220-30-15',
+    notes:
+      'Salonun üstü. Hündür bina, 6-cı blok, 5-ci mərtəbə, liftdən çıxanda sol qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Bayramov Mürvət Tümənağa',
+    address: 'M. Əlizadə 47',
+    district: 'Maqsud Əlizadə',
+    category: 'residential',
+    objectCode: '310',
+    contactName: 'Bayramov Mürvət Tümənağa',
+    contactPhone: '050-255-55-26 / 050-211-35-25',
+    notes: 'Yaban restoranı ilə üzbəüz, üstünə 47 yazılıb.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- MİRƏLİ QAŞQAY (4 yeni obyekt) ---
+  {
+    name: 'Hacıyev Rəhman İsabəli',
+    address: 'M. Qaşqay 106',
+    district: 'Mirəli Qaşqay',
+    category: 'residential',
+    objectCode: '203',
+    contactName: 'Hacıyev Rəhman İsabəli',
+    contactPhone: '447-01-18',
+    notes: 'Oteldən sağa.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Astaxova Antonina Vladimirovna',
+    address: 'M. Qaşqay 97, mənzil 31',
+    district: 'Mirəli Qaşqay',
+    category: 'residential',
+    objectCode: '534',
+    contactName: 'Astaxova Antonina Vladimirovna',
+    contactPhone: '050-313-13-41',
+    notes:
+      'Vladislav: 050-313-13-41 (M. Qaşqay 97 mən 33 ilə eyni blok). 9-mərtəbə, 2-ci blok 167, kod 49, 7-ci mərtəbə, sol qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Orucov Aydın Rəsul',
+    address: 'M. Qaşqay 97, mənzil 33',
+    district: 'Mirəli Qaşqay',
+    category: 'residential',
+    objectCode: '158',
+    contactName: 'Orucov Aydın Rəsul',
+    contactPhone: '012-440-53-41 / 055-225-33-44',
+    notes: 'Kontinental üzbəüz sol bina, 8-ci mərtəbə, sol qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Quliyev Vüsal Mübariz',
+    address: 'M. Qaşqay 94, mənzil 25',
+    district: 'Mirəli Qaşqay',
+    category: 'residential',
+    objectCode: '614',
+    contactName: 'Quliyev Vüsal Mübariz',
+    contactPhone: '077-713-97-98 / 050-305-75-75',
+    notes:
+      'Vüsal (050-305-75-75), 077-713-97-98. Araz marketin üstü, 7-ci mərtəbə, liftdən çıxanda sol qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- RAFİQ HACIYEV (1 yeni obyekt) ---
+  {
+    name: 'Rüstəmxanlı Tənzilə Yolçu qızı',
+    address: 'Rafiq Hacıyev, ev 13',
+    district: 'Rafiq Hacıyev',
+    category: 'residential',
+    objectCode: '',
+    contactName: 'Rüstəmxanlı Tənzilə Yolçu qızı',
+    contactPhone: '050-387-87-25 / 050-218-35-15',
+    notes: 'Asif (050-387-87-25), Tənzilə (050-218-35-15).',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- M. SƏNANİ (2 yeni obyekt) ---
+  {
+    name: 'İsmayılov Vüsal Bulud',
+    address: 'M. Sənani 125, ev 17-19, mənzil 100',
+    district: 'M. Sənani',
+    category: 'residential',
+    objectCode: '1121',
+    contactName: 'İsmayılov Vüsal Bulud',
+    contactPhone: '050-210-05-60',
+    notes:
+      'Araz marketin üstü. Kommunalın yanındakı girişdən düz sola başdakı blok, 7-ci mərtəbə, böyük liftdən çıxanda bir az sağa düz üzünə baxan qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Cəfərov İsmayıl Vüqar',
+    address: 'M. Sənani, ev 153, mənzil 1',
+    district: 'M. Sənani',
+    category: 'residential',
+    objectCode: '167',
+    contactName: 'Cəfərov İsmayıl Vüqar',
+    contactPhone: '050-350-36-10 / 050-731-53-63',
+    notes:
+      'İsmayıl (050-350-36-10), Rafael qardaşı (050-731-53-63). Bazar Store-un üstü, E bloku, 13-cü mərtəbə, liftdən çıxan kimi sağa sonra sola, solda 1-ci qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- CIDIR DÖNGƏSİ (2 yeni obyekt) ---
+  {
+    name: 'Hüseynova Vüsalə Etibar qızı',
+    address: '7-ci Cıdır döngəsi 2ᴬ',
+    district: 'Cıdır döngəsi',
+    category: 'residential',
+    objectCode: '598',
+    contactName: 'Hüseynova Vüsalə Etibar qızı',
+    contactPhone: '050-235-30-82 / 050-526-00-90',
+    notes:
+      'Cavid: 050-526-00-90. AK-787. Etibar Məmmədovun qızı Dilarənin mənzilinə bitişik ev.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Hüseynov Fərrux',
+    address: '9-cu Cıdır küçəsi, ev 5',
+    district: 'Cıdır döngəsi',
+    category: 'residential',
+    objectCode: '38',
+    contactName: 'Hüseynov Fərrux',
+    contactPhone: '050-215-43-64 / 055-219-49-46',
+    notes:
+      'Fərrux (050-215-43-64), Məhəmməd (055-219-49-46). Ambians oteldən sağa düz, solda 4-cü qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- N. NƏRİMANOV (2 yeni obyekt) ---
+  {
+    name: 'Ələsgərov Elçin Həsən oğlu',
+    address: 'N. Nərimanov 5ᴬ, mənzil 113',
+    district: 'N. Nərimanov',
+    category: 'residential',
+    objectCode: '406',
+    contactName: 'Ələsgərov Elçin Həsən oğlu',
+    contactPhone: '',
+    notes:
+      'Ağsarın yanındakı bina, Arazın solundakı blok, 11-ci mərtəbə (Tofiq qalan bina).',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Əfəndiyeva Sayad Əhməd',
+    address: 'N. Nərimanov 5, mənzil 4',
+    district: 'N. Nərimanov',
+    category: 'residential',
+    objectCode: '',
+    contactName: 'Əfəndiyeva Sayad Əhməd',
+    contactPhone: '050-452-22-20 / 050-714-68-53',
+    notes:
+      'Dilarə (050-452-22-20), 050-714-68-53. Elcan marketdən sağa, blok 71, 2-ci mərtəbə, orta qapı.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- GƏRAYBƏYLİ (2 yeni obyekt) ---
+  {
+    name: 'Məmmədov Cavanşir Qəhrəman',
+    address: 'Gəraybəyli 72',
+    district: 'Gəraybəyli',
+    category: 'residential',
+    objectCode: '575',
+    contactName: 'Məmmədov Cavanşir Qəhrəman',
+    contactPhone: '050-211-88-46 / 050-286-90-90',
+    notes: 'Zivella mebeldən sağa, 1-ci ara, solda 1-ci ev.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Quliyeva Aytən Bəxtiyar',
+    address: 'Gəraybəyli 5ᴮ',
+    district: 'Gəraybəyli',
+    category: 'residential',
+    objectCode: '',
+    contactName: 'Quliyeva Aytən Bəxtiyar',
+    contactPhone: '050-565-00-00 / 055-610-30-30',
+    notes: 'Ramil: 055-610-30-30. GPS.AZ küçəsi, sol ağ ev.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- HÜSEYN ARİF (2 yeni obyekt) ---
+  {
+    name: 'Məmmədova Dilarə Sabir',
+    address: 'H. Arif, ev 17',
+    district: 'Hüseyn Arif',
+    category: 'residential',
+    objectCode: '',
+    contactName: 'Məmmədova Dilarə Sabir',
+    contactPhone: '050-211-17-54 / 050-235-30-82',
+    notes:
+      'Səlim (050-211-17-54), 050-235-30-82. AA-787. 010-evin yanı, İlqar Avdeyevə məxsus ofisin yanındakı ev.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Qafarov Kəmaləddin Nəsrəddin',
+    address: 'H. Arif, ev 8',
+    district: 'Hüseyn Arif',
+    category: 'residential',
+    objectCode: '',
+    contactName: 'Qafarov Kəmaləddin Nəsrəddin',
+    contactPhone: '050-616-09-31 / 050-221-07-24',
+    notes:
+      'Jeniya (050-616-09-31), Kəmaləddin (050-221-07-24). Sevinc xanımın mənzili.',
+    ...DEFAULT_UNMAPPED,
+  },
+
+  // --- MİRQASIMOV (2 yeni obyekt) ---
+  {
+    name: 'İsayev İbrahim İlqar',
+    address: 'Mirqasımov 29, mənzil 19',
+    district: 'Mirqasımov',
+    category: 'residential',
+    objectCode: '473',
+    contactName: 'İsayev İbrahim İlqar',
+    contactPhone: '050-211-88-96 / 050-225-96-00',
+    notes:
+      'İlqar (050-211-88-96), İbrahim (050-225-96-00). 5-ci mərtəbə, açar maşındadı.',
+    ...DEFAULT_UNMAPPED,
+  },
+  {
+    name: 'Əsədli Mahir Yusif oğlu',
+    address: 'Mirqasımov 28, mənzil 64',
+    district: 'Mirqasımov',
+    category: 'residential',
+    objectCode: '',
+    contactName: 'Əsədli Mahir Yusif oğlu',
+    contactPhone: '051-755-55-50',
+    notes: 'Şlaqbaundan içəri sağda 1-ci blok, 2-ci mərtəbə.',
     ...DEFAULT_UNMAPPED,
   },
 ];

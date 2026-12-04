@@ -393,6 +393,22 @@ export async function updateFacility(
   await settleOfflineAware(writePromise, OperationType.UPDATE, path);
 }
 
+export async function bindFacilityToLocation(
+  facilityId: string,
+  lat: number,
+  lng: number,
+): Promise<void> {
+  const path = `facilities/${facilityId}`;
+  const writePromise = updateDoc(doc(db, 'facilities', facilityId), {
+    lat: clampLat(lat),
+    lng: clampLng(lng),
+    showOnMap: true,
+    updatedAt: serverTimestamp(),
+  });
+
+  await settleOfflineAware(writePromise, OperationType.UPDATE, path);
+}
+
 export async function importFacilitiesBatch(
   ownerId: string,
   items: FacilityInput[],

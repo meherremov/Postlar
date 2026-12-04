@@ -6,8 +6,12 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const basePath =
+    process.env.VITE_BASE_PATH ||
+    (process.env.GITHUB_ACTIONS === 'true' ? '/Postlar/' : '/');
+
   return {
-    base: '/Postlar/',
+    base: basePath,
     plugins: [
       react(),
       tailwindcss(),
@@ -15,7 +19,7 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: ['apple-touch-icon.png', 'icon.svg'],
         manifest: {
-          id: '/Postlar/',
+          id: basePath,
           name: 'Mühafizə Nəzarət',
           short_name: 'Mühafizə',
           description:
@@ -24,8 +28,8 @@ export default defineConfig(() => {
           background_color: '#f8fafc',
           display: 'standalone',
           orientation: 'any',
-          start_url: '/Postlar/',
-          scope: '/Postlar/',
+          start_url: basePath,
+          scope: basePath,
           icons: [
             {
               src: 'pwa-192x192.png',
@@ -48,7 +52,7 @@ export default defineConfig(() => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          navigateFallback: '/Postlar/index.html',
+          navigateFallback: `${basePath}index.html`,
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
