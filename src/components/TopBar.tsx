@@ -14,30 +14,21 @@ export const TopBar: React.FC<TopBarProps> = ({
   totalCount,
 }) => {
   return (
-    <header className="h-14 bg-slate-900 border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4 sm:gap-8 shrink-0 z-30">
-      {/* Zone 1: Single-line wordmark */}
-      <a
-        href="#top"
-        onClick={(e) => {
-          e.preventDefault();
-          onResetView();
-        }}
-        className="font-display text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
-      >
-        Mühafizə Nəzarət
-      </a>
-
-      {/* Zone 2: Clean navigation summary */}
+    <header className="h-14 bg-slate-900 border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-8 shrink-0 z-30">
+      {/* Navigation summary */}
       <nav
         aria-label="Əsas naviqasiya"
-        className="hidden sm:flex items-center gap-6 text-sm font-medium"
+        className="flex items-center gap-6 text-xs sm:text-sm font-medium min-w-0"
       >
         <button
           type="button"
           onClick={onResetView}
           className="py-1 text-slate-100 border-b-2 border-teal-400 whitespace-nowrap shrink-0 cursor-pointer"
         >
-          Obyektlər və Xəritə ({totalCount})
+          <span className="sm:hidden">Obyektlər ({totalCount})</span>
+          <span className="hidden sm:inline">
+            Obyektlər və Xəritə ({totalCount})
+          </span>
         </button>
       </nav>
 

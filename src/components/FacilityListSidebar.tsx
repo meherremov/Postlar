@@ -14,6 +14,7 @@ import {
   Plus,
   Search,
   Trash2,
+  X,
 } from 'lucide-react';
 import {
   getGoogleMapsNavUrl,
@@ -21,6 +22,12 @@ import {
   parseContactPhones,
   splitTextWithPhones,
 } from '../lib/facilityActions';
+import {
+  extractStreetCatalog,
+  getMatchingStreets,
+  matchesFacilitySearch,
+  resolveFacilityStreetLabel,
+} from '../lib/facilitySearch';
 import {
   CATEGORY_LABELS,
   type Facility,
@@ -87,6 +94,8 @@ export const FacilityListSidebar: React.FC<FacilityListSidebarProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<FacilityCategory | 'all'>(
     'all',
   );
+  const [streetFilter, setStreetFilter] = useState<string>('all');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [mapScopeFilter, setMapScopeFilter] = useState<
     'all' | 'mapped' | 'listOnly'
   >('all');
@@ -147,29 +156,72 @@ export const FacilityListSidebar: React.FC<FacilityListSidebarProps> = ({
     return CATEGORY_ORDER.filter((cat) => present.has(cat));
   }, [facilities]);
 
+  const streetCatalog = useMemo(
+    () => extractStreetCatalog(facilities),
+    [facilities],
+  );
+
+  const matchingStreets = useMemo(
+    () => getMatchingStreets(streetCatalog, searchQuery, 6),
+    [streetCatalog, searchQuery],
+  );
+
+  const showStreetSuggestions = useMemo(() => {
+    if (!isSearchFocused || !searchQuery.trim() || matchingStreets.length === 0) {
+      return false;
+    }
+    if (
+      matchingStreets.length === 1 &&
+      matchingStreets[0].label.toLocaleLowerCase('az-AZ') ===
+        searchQuery.trim().toLocaleLowerCase('az-AZ')
+    ) {
+      return false;
+    }
+    return true;
+  }, [isSearchFocused, searchQuery, matchingStreets]);
+
   const filtered = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return facilities.filter((f) => {
+    const trimmed = searchQuery.trim();
+    const matched: {facility: Facility; score: number}[] = [];
+
+    for (const f of facilities) {
       if (mapScopeFilter === 'mapped' && f.showOnMap === false) {
-        return false;
+        continue;
       }
       if (mapScopeFilter === 'listOnly' && f.showOnMap !== false) {
-        return false;
+        continue;
       }
       if (categoryFilter !== 'all' && f.category !== categoryFilter) {
-        return false;
+        continue;
       }
-      if (!q) return true;
-      return (
-        f.name.toLowerCase().includes(q) ||
-        f.address.toLowerCase().includes(q) ||
-        f.district.toLowerCase().includes(q) ||
-        f.objectCode.toLowerCase().includes(q) ||
-        f.notes.toLowerCase().includes(q) ||
-        f.contactPhone.toLowerCase().includes(q)
-      );
-    });
-  }, [facilities, searchQuery, categoryFilter, mapScopeFilter]);
+      if (
+        streetFilter !== 'all' &&
+        resolveFacilityStreetLabel(f) !== streetFilter
+      ) {
+        continue;
+      }
+      if (!trimmed) {
+        matched.push({facility: f, score: 0});
+        continue;
+      }
+      const res = matchesFacilitySearch(f, trimmed);
+      if (res.matched) {
+        matched.push({facility: f, score: res.score});
+      }
+    }
+
+    if (trimmed) {
+      matched.sort((a, b) => b.score - a.score);
+    }
+
+    return matched.map((m) => m.facility);
+  }, [
+    facilities,
+    searchQuery,
+    categoryFilter,
+    streetFilter,
+    mapScopeFilter,
+  ]);
 
   return (
     <aside className="w-full lg:w-[430px] xl:w-[450px] bg-white border-r border-slate-200 flex flex-col h-full shrink-0">
@@ -178,14 +230,107 @@ export const FacilityListSidebar: React.FC<FacilityListSidebarProps> = ({
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
-            type="search"
+            type="text"
             value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Obyekt adı, ünvan, rayon və ya kod axtar..."
-            aria-label="Obyekt və ünvan axtarışı"
-            className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 transition-colors"
+            onFocus={() => setIsSearchFocused(true)}
+            onBlur={() => setIsSearchFocused(false)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                setIsSearchFocused(false);
+              }
+            }}
+            onChange={(e) => {
+              onSearchChange(e.target.value);
+              setIsSearchFocused(true);
+            }}
+            placeholder="Küçə adı, obyekt, ünvan, kod və ya telefon axtar..."
+            aria-label="Küçə, obyekt və ünvan axtarışı"
+            className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 transition-colors"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => onSearchChange('')}
+              title="Axtarışı təmizlə"
+              aria-label="Axtarışı təmizlə"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-md transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+
+          {showStreetSuggestions && (
+            <div
+              role="listbox"
+              aria-label="Küçə adları üzrə təkliflər"
+              className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg z-30 overflow-hidden"
+            >
+              <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-100 text-[11px] font-semibold text-slate-500">
+                Küçə adları
+              </div>
+              <div className="max-h-56 overflow-y-auto divide-y divide-slate-100">
+                {matchingStreets.map((street) => (
+                  <button
+                    key={street.label}
+                    type="button"
+                    role="option"
+                    aria-selected={false}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setStreetFilter('all');
+                      onSearchChange(street.label);
+                      setIsSearchFocused(false);
+                    }}
+                    className="w-full px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-teal-50/70 transition-colors cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-900 min-w-0 truncate">
+                      <MapPin className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+                      <span className="truncate">{street.label}</span>
+                    </span>
+                    <span className="text-[11px] font-mono text-slate-500 shrink-0">
+                      {street.count} obyekt
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
+
+        {streetCatalog.length > 0 && (
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="street-filter-select"
+              className="text-xs font-medium text-slate-600 shrink-0"
+            >
+              Küçə:
+            </label>
+            <select
+              id="street-filter-select"
+              value={streetFilter}
+              onChange={(e) => setStreetFilter(e.target.value)}
+              className="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 transition-colors cursor-pointer"
+            >
+              <option value="all">
+                Bütün küçələr ({facilities.length})
+              </option>
+              {streetCatalog.map((street) => (
+                <option key={street.label} value={street.label}>
+                  {street.label} ({street.count})
+                </option>
+              ))}
+            </select>
+            {streetFilter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setStreetFilter('all')}
+                className="px-2 py-1 text-[11px] font-medium text-teal-800 bg-teal-50 hover:bg-teal-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Sıfırla
+              </button>
+            )}
+          </div>
+        )}
 
         {availableCategories.length > 1 && (
           <div
@@ -318,13 +463,21 @@ export const FacilityListSidebar: React.FC<FacilityListSidebarProps> = ({
               Uyğun obyekt tapılmadı
             </p>
             <p className="text-xs text-slate-500">
-              Axtarış sözünü və ya kateqoriya filtrini dəyişərək yenidən
-              yoxlayın.
+              Axtarış sözünü, küçə seçimini və ya kateqoriya filtrini dəyişərək
+              yenidən yoxlayın.
             </p>
-            {categoryFilter !== 'all' && (
+            {(categoryFilter !== 'all' ||
+              streetFilter !== 'all' ||
+              mapScopeFilter !== 'all' ||
+              searchQuery.trim() !== '') && (
               <button
                 type="button"
-                onClick={() => setCategoryFilter('all')}
+                onClick={() => {
+                  setCategoryFilter('all');
+                  setStreetFilter('all');
+                  setMapScopeFilter('all');
+                  onSearchChange('');
+                }}
                 className="px-3 py-1.5 text-xs font-medium text-teal-800 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors cursor-pointer"
               >
                 Bütün obyektləri göstər
